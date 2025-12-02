@@ -2,14 +2,15 @@
 import { initializeApp } from 'firebase/app';
 import { getMessaging, getToken, onMessage, isSupported } from 'firebase/messaging';
 
+// Firebase configuration from Firebase Console
 const firebaseConfig = {
-  apiKey: "your-firebase-api-key",
-  authDomain: "bukalert.firebaseapp.com",
-  projectId: "bukalert",
-  storageBucket: "bukalert.appspot.com",
-  messagingSenderId: "your-messaging-sender-id",
-  appId: "your-app-id",
-  measurementId: "your-measurement-id"
+  apiKey: process.env.REACT_APP_FIREBASE_API_KEY || "AIzaSyAf48yyRbvgoMsNQVuhon9Bto73zH_KGUs",
+  authDomain: process.env.REACT_APP_FIREBASE_AUTH_DOMAIN || "bukalert-ca90d.firebaseapp.com",
+  projectId: process.env.REACT_APP_FIREBASE_PROJECT_ID || "bukalert-ca90d",
+  storageBucket: process.env.REACT_APP_FIREBASE_STORAGE_BUCKET || "bukalert-ca90d.firebasestorage.app",
+  messagingSenderId: process.env.REACT_APP_FIREBASE_MESSAGING_SENDER_ID || "332581046132",
+  appId: process.env.REACT_APP_FIREBASE_APP_ID || "1:332581046132:web:55ac1933f52af65550ce21",
+  measurementId: process.env.REACT_APP_FIREBASE_MEASUREMENT_ID || "G-47L8Y0C0G7"
 };
 
 // Initialize Firebase
@@ -46,8 +47,14 @@ export const requestWebNotificationPermission = async (): Promise<string | null>
 
     const permission = await Notification.requestPermission();
     if (permission === 'granted') {
+      const vapidKey = process.env.REACT_APP_FIREBASE_VAPID_KEY;
+      if (!vapidKey) {
+        console.error('REACT_APP_FIREBASE_VAPID_KEY environment variable not set');
+        return null;
+      }
+
       const token = await getToken(messaging, {
-        vapidKey: 'your-vapid-key' // You'll need to generate this from Firebase Console
+        vapidKey: vapidKey
       });
       return token;
     }
@@ -73,7 +80,7 @@ export const onWebMessageListener = () =>
 // Save web push token to database
 export const saveWebPushToken = async (userId: string, token: string) => {
   try {
-    const { savePushToken } = await import('../../shared/notifications');
+    const { savePushToken } = await import('./notifications');
     await savePushToken(userId, token, 'web');
   } catch (error) {
     console.error('Error saving web push token:', error);

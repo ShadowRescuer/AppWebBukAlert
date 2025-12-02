@@ -7,7 +7,7 @@ import UserManagement from '../components/UserManagement';
 import AnalyticsDashboard from '../components/AnalyticsDashboard';
 import AccessControl from '../components/AccessControl';
 import { SignalingService, createSignalingService } from '../signaling';
-import { SignalingMessage } from '../../../shared/webrtc';
+import { SignalingMessage } from '../webrtc';
 
 interface DashboardProps {
   user: AuthUser;
